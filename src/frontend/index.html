@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Doorbox MVP</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="container" id="gameRoot">
+      <h1>Doorbox MVP</h1>
+      <p id="stateLine">State: IDLE</p>
+      <p id="stepLine">Current Step: 0</p>
+      <p id="progressLine">Safe: 0 | Current Reward: 1.00x | Next Reward: 1.15x</p>
+      <p id="bankLine">Saved Reward: - | Potential Reward: 1.00x</p>
+      <div id="decisionPanel" class="decision-panel">
+        <p id="rewardPreview" class="reward-preview">If SAFE: +0.15x (next total 1.15x)</p>
+        <p id="trapPreview" class="trap-preview">If TRAP: lose 1.00x potential</p>
+      </div>
+      <p id="riskLine">Risk: low</p>
+      <p id="resultLine">Result: -</p>
+      <p id="nearMissLine" class="near-miss"></p>
+      <div id="doors" class="doors"></div>
+      <div class="actions">
+        <button id="startBtn">Start Round</button>
+        <button id="cashoutBtn" disabled>Cashout</button>
+      </div>
+      <p id="errorLine" class="error"></p>
+      <div id="floatingGain" class="floating-gain"></div>
+    </main>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

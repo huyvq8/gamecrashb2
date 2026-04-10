@@ -1,0 +1,11 @@
+{
+  "name": "doorbox-mvp",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node src/backend/server.js",
+    "start": "node src/backend/server.js",
+    "test": "node --test tests/**/*.test.js"
+  }
+}

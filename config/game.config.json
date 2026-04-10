@@ -1,0 +1,32 @@
+{
+  "house_edge": 0.05,
+  "door_count": 3,
+  "max_steps": 5,
+  "min_safe_before_cashout": 3,
+  "trap_probabilities_by_step": [
+    0.06,
+    0.14,
+    0.28,
+    0.48,
+    0.65
+  ],
+  "reward_multipliers_by_safe_step": [
+    1.15,
+    1.4,
+    1.58,
+    2.9,
+    8.7
+  ],
+  "theme": {
+    "theme_id": "classic",
+    "door_labels": [
+      "Door A",
+      "Door B",
+      "Door C"
+    ]
+  },
+  "rng": {
+    "mode": "random",
+    "seed": 12345
+  }
+}

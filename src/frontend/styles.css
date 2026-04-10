@@ -1,0 +1,41 @@
+body { font-family: Arial, sans-serif; background: #111827; color: #f9fafb; margin: 0; }
+.container { max-width: 640px; margin: 32px auto; padding: 16px; border-radius: 14px; background: #1f2937; position: relative; overflow: hidden; }
+.decision-panel { border: 1px solid #334155; border-radius: 10px; padding: 10px; margin: 10px 0 12px; background: #0f172a; }
+.reward-preview { color: #86efac; margin: 0 0 4px; font-weight: 600; }
+.trap-preview { color: #fca5a5; margin: 0; font-weight: 600; }
+.doors { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 16px 0; }
+button { padding: 10px 14px; border: none; border-radius: 8px; cursor: pointer; }
+.door { background: #374151; color: #e5e7eb; transition: transform 120ms ease; }
+.door:hover { transform: translateY(-1px); }
+.actions { display: flex; gap: 10px; }
+#cashoutBtn.ready { box-shadow: 0 0 0 2px #fcd34d88, 0 0 12px #f59e0b88; }
+.error { color: #fca5a5; min-height: 24px; }
+.safe { color: #86efac; }
+.trap { color: #fca5a5; }
+.cashout { color: #fcd34d; }
+.near-miss { color: #fb7185; font-weight: bold; min-height: 20px; }
+.risk-low { color: #86efac; }
+.risk-medium { color: #fcd34d; }
+.risk-high { color: #fca5a5; font-weight: bold; }
+.flash-safe { animation: flashSafe 450ms; }
+.flash-trap { animation: flashTrap 540ms; }
+.flash-cashout { animation: flashCashout 480ms; }
+.scale-pop { animation: scalePop 260ms; }
+.shake { animation: shake 320ms; }
+.floating-gain { position: absolute; right: 16px; top: 18px; color: #86efac; font-weight: bold; opacity: 0; pointer-events: none; }
+.floating-gain.show { animation: floatGain 700ms ease-out; }
+@keyframes flashSafe { from { box-shadow: 0 0 0 #0000; } to { box-shadow: 0 0 22px #22c55e99; } }
+@keyframes flashTrap { from { box-shadow: 0 0 0 #0000; } to { box-shadow: 0 0 28px #ef4444aa; } }
+@keyframes flashCashout { from { box-shadow: 0 0 0 #0000; } to { box-shadow: 0 0 24px #f59e0b99; } }
+@keyframes scalePop { 0% { transform: scale(1); } 50% { transform: scale(1.02); } 100% { transform: scale(1); } }
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  50% { transform: translateX(5px); }
+  75% { transform: translateX(-2px); }
+}
+@keyframes floatGain {
+  0% { opacity: 0; transform: translateY(8px); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-18px); }
+}

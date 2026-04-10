@@ -1,0 +1,2 @@
+export const GAME_STATES = ['IDLE', 'PLAYING', 'CASHOUT', 'TRAP'];
+export const ERROR_CODES = ['INVALID_INPUT', 'ROUND_NOT_FOUND', 'INVALID_STATE'];
