@@ -1,0 +1,1 @@
+House edge, probabilities, reward curves.

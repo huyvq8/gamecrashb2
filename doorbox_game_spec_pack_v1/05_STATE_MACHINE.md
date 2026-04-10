@@ -1,0 +1,1 @@
+States: IDLE, PLAYING, CASHOUT, TRAP.

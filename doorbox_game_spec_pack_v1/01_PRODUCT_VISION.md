@@ -1,0 +1,1 @@
+Core idea: addictive door-choice loop.
