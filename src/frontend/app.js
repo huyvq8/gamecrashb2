@@ -14,6 +14,8 @@ import {
   playRevealAnticipation,
   playChipAllIn
 } from './sounds.js';
+import { composeLootRow, boxArtId } from './boxVisual.js';
+import { buildLootBoxSvg } from './boxSvg.js';
 
 const sessionId = 'local-session';
 const BALANCE_KEY = 'doorbox_balance_v1';
@@ -35,11 +37,21 @@ let config = {
   theme: { door_labels: ['Lucky Bloom', 'Gold Rush', 'Void Kiss'] }
 };
 
-const BOX_ARCHETYPES = [
-  { id: 'bloom', css: 'loot-box--bloom', hint: 'Feels safe' },
-  { id: 'gold', css: 'loot-box--gold', hint: 'Big jump' },
-  { id: 'void', css: 'loot-box--void', hint: 'Risk it?' }
-];
+function clampDoorCount(raw) {
+  const n = Math.floor(Number(raw));
+  if (!Number.isFinite(n) || n < 1) return 3;
+  return Math.min(8, n);
+}
+
+function mergeServerConfig(body) {
+  if (!body || typeof body !== 'object') return;
+  config = {
+    ...config,
+    ...body,
+    theme: body.theme ?? config.theme
+  };
+  config.door_count = clampDoorCount(config.door_count);
+}
 
 const gameRoot = document.getElementById('gameRoot');
 const heroMult = document.getElementById('heroMult');
@@ -96,13 +108,20 @@ const SUSPENSE_MAX_MS = 620;
 const TRAP_REVEAL_DELAY_MS = 280;
 /** Auto-return to lobby after a finished round (no PLAY AGAIN tap). */
 const ENDED_AUTO_DISMISS_MS = 320;
+/** Sau khi mở an toàn: chờ xem hiệu ứng rồi random lại cả hàng hộp cho bước kế (PLAYING). */
+const LOOT_REROLL_AFTER_SAFE_MS = 520;
 
 let endedDismissTimer = null;
 /** Session-scoped “hot” box index for subtle visual bias. */
 let favoredDoorIndex = null;
+/** Đổi mỗi lần START hoặc mỗi lần mở hộp an toàn (bước tiếp theo trong PLAYING). */
+let lootVisualEpoch = '';
 
-function archetypeAt(i) {
-  return BOX_ARCHETYPES[i % BOX_ARCHETYPES.length];
+function bumpLootVisualEpoch() {
+  lootVisualEpoch =
+    typeof crypto !== 'undefined' && crypto.randomUUID
+      ? crypto.randomUUID()
+      : `${Date.now()}-${Math.random().toString(36).slice(2, 11)}`;
 }
 
 function getBalance() {
@@ -403,6 +422,7 @@ function clearTemptLoop() {
     clearInterval(temptIv);
     temptIv = null;
   }
+  if (!doorsWrap) return;
   for (const box of doorsWrap.children) box.classList.remove('loot-box--tempting');
 }
 
@@ -410,7 +430,7 @@ function startTemptLoop() {
   clearTemptLoop();
   const intervalMs = getUiPhase() === 'PRE_RUN' ? 3200 : 4200;
   temptIv = setInterval(() => {
-    if (resolvingDoor) return;
+    if (resolvingDoor || !doorsWrap) return;
     const phase = getUiPhase();
     if (phase === 'ENDED') return;
     let eligible;
@@ -454,6 +474,7 @@ function syncMuteUi() {
 }
 
 function resetLootVisuals() {
+  if (!doorsWrap) return;
   for (const box of doorsWrap.children) {
     box.classList.remove(
       'loot-box--peer-dim',
@@ -506,41 +527,70 @@ async function bootstrap() {
   buildBetChips();
   attachBetChipHandlers();
 
-  const res = await fetch('/api/v1/game/config');
-  config = await res.json();
+  try {
+    const res = await fetch('/api/v1/game/config');
+    if (res.ok) {
+      const body = await res.json();
+      mergeServerConfig(body);
+    } else {
+      console.warn('[doorbox] /api/v1/game/config failed:', res.status);
+    }
+  } catch (e) {
+    console.warn('[doorbox] config fetch error (using defaults):', e);
+  }
+  config.door_count = clampDoorCount(config.door_count);
+
+  bumpLootVisualEpoch();
   renderLootBoxes();
   render();
 }
 
 function renderLootBoxes() {
+  if (!doorsWrap) {
+    console.error('[doorbox] Không tìm thấy #doors trong HTML (cần <div id="doors" class="loot-row">).');
+    return;
+  }
   doorsWrap.innerHTML = '';
-  const n = config.door_count ?? 3;
+  const n = clampDoorCount(config.door_count);
+  config.door_count = n;
   if (favoredDoorIndex == null || favoredDoorIndex >= n) {
     favoredDoorIndex = Math.floor(Math.random() * n);
   }
   doorsWrap.style.gridTemplateColumns = `repeat(${n}, minmax(0, 1fr))`;
+  const row = composeLootRow({ sessionKey: sessionId, visualEpoch: lootVisualEpoch, doorCount: n });
   for (let i = 0; i < n; i += 1) {
-    const a = archetypeAt(i);
+    const v = row[i];
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = `loot-box ${a.css}`;
-    btn.dataset.boxId = a.id;
-    btn.setAttribute('aria-label', `${a.hint}. Box ${i + 1}.`);
-    btn.innerHTML = `
-      <span class="loot-box__orbit" aria-hidden="true"></span>
-      <span class="loot-box__glow" aria-hidden="true"></span>
-      <span class="loot-box__particles" aria-hidden="true"></span>
-      <span class="loot-box__body">
-        <span class="loot-box__lid" aria-hidden="true"></span>
-        <span class="loot-box__shine" aria-hidden="true"></span>
-        <span class="loot-box__burst" aria-hidden="true"></span>
-        <span class="loot-box__spark-burst" aria-hidden="true"></span>
-        <span class="loot-box__crack" aria-hidden="true"></span>
-        <span class="loot-box__badge" aria-hidden="true"></span>
-        <span class="loot-box__facet" aria-hidden="true"></span>
-        <span class="loot-box__hint-label">${a.hint}</span>
-      </span>
-    `;
+    btn.className = `loot-box ${v.classes.join(' ')}`;
+    for (const [prop, val] of Object.entries(v.style)) {
+      btn.style.setProperty(prop, val);
+    }
+    const artId = boxArtId(v);
+    btn.dataset.element = v.element;
+    btn.dataset.force = v.force;
+    btn.dataset.emotion = v.emotion;
+    btn.dataset.rarity = String(v.rarity);
+    btn.dataset.artId = artId;
+    btn.setAttribute('aria-label', `${v.hint}. Box ${i + 1}.`);
+    btn.innerHTML = `<img class="loot-box__img" id="loot-art-${i}" data-art-id="${artId}" src="/box-art/${artId}.svg" width="100" height="118" decoding="async" alt="" />
+      <span class="loot-box__hint-label">${v.hint}</span>`;
+    const img = btn.querySelector('.loot-box__img');
+    if (img) {
+      img.addEventListener(
+        'error',
+        () => {
+          const t = document.createElement('template');
+          t.innerHTML = buildLootBoxSvg(i, v).trim();
+          const svg = t.content.firstElementChild;
+          if (svg) {
+            svg.classList.add('loot-box__svg');
+            img.replaceWith(svg);
+          }
+        },
+        { once: true }
+      );
+    }
     btn.addEventListener('click', () => chooseDoor(i));
     attachLootHover(btn);
     doorsWrap.appendChild(btn);
@@ -721,8 +771,10 @@ function render() {
     }
   }
 
-  for (const box of doorsWrap.children) {
-    box.disabled = !playing || resolvingDoor;
+  if (doorsWrap) {
+    for (const box of doorsWrap.children) {
+      box.disabled = !playing || resolvingDoor;
+    }
   }
 
   const multNum = Number(currentReward);
@@ -811,6 +863,7 @@ function runSafeRewardPop() {
 }
 
 function clearLootResolveClasses() {
+  if (!doorsWrap) return;
   for (const box of doorsWrap.children) {
     box.classList.remove('loot-box--peer-dim', 'loot-box--charging', 'loot-box--selected');
   }
@@ -909,6 +962,8 @@ async function startRound() {
 
   currentRound = body;
   resetLootVisuals();
+  bumpLootVisualEpoch();
+  renderLootBoxes();
   animateBalanceTo(balBefore, balAfter, 480);
   render();
 
@@ -932,6 +987,12 @@ function resetBetAfterRound() {
 async function chooseDoor(doorIndex) {
   if (resolvingDoor) {
     console.log('[doorbox] chooseDoor ignored (resolvingDoor already true)');
+    return;
+  }
+  if (!doorsWrap || doorsWrap.children.length === 0) {
+    console.warn('[doorbox] #doors trống — gọi renderLootBoxes() sau khi load config.');
+    renderLootBoxes();
+    render();
     return;
   }
   resolvingDoor = true;
@@ -1050,6 +1111,17 @@ async function chooseDoor(doorIndex) {
     pulse('scale-pop');
     runSafeRewardPop();
 
+    if (data.state === 'PLAYING') {
+      await wait(LOOT_REROLL_AFTER_SAFE_MS);
+      bumpLootVisualEpoch();
+      renderLootBoxes();
+      render();
+    } else if (picked) {
+      setTimeout(() => {
+        picked.classList.remove('loot-box--open-safe');
+      }, 1300);
+    }
+
     if (data.state === 'CASHOUT') {
       await wait(120);
       pulse('flash-cashout');
@@ -1065,12 +1137,6 @@ async function chooseDoor(doorIndex) {
         recordLastWinCredits(creditsEarned);
       }
       resetBetAfterRound();
-    }
-
-    if (picked) {
-      setTimeout(() => {
-        picked.classList.remove('loot-box--open-safe');
-      }, 1300);
     }
 
     logEvent('safe_resolved', {
@@ -1203,5 +1269,11 @@ async function onPrimaryCtaClick() {
   }
 }
 
-bootstrap();
+void bootstrap().catch((err) => {
+  console.error('[doorbox] bootstrap:', err);
+  config.door_count = clampDoorCount(config.door_count);
+  bumpLootVisualEpoch();
+  renderLootBoxes();
+  render();
+});
 

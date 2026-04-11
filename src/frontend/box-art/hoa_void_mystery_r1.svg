@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 118" id="hoa_void_mystery_r1" aria-hidden="true" focusable="false">
+<defs>
+  <linearGradient id="hoa_void_mystery_r1-hull" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#9a3412"/>
+    <stop offset="100%" stop-color="#1c0a0a"/>
+  </linearGradient>
+  <linearGradient id="hoa_void_mystery_r1-lid" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#fde68a"/>
+    <stop offset="100%" stop-color="#c2410c"/>
+  </linearGradient>
+  <linearGradient id="hoa_void_mystery_r1-core" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#cbd5e1"/>
+    <stop offset="100%" stop-color="#1e293b"/>
+  </linearGradient>
+  <radialGradient id="hoa_void_mystery_r1-burst" cx="50%" cy="50%" r="50%">
+    <stop offset="0%" stop-color="rgba(254,243,199,0.95)"/>
+    <stop offset="45%" stop-color="rgba(52,211,153,0.45)"/>
+    <stop offset="100%" stop-color="rgba(52,211,153,0)"/>
+  </radialGradient>
+  <filter id="hoa_void_mystery_r1-blur" x="-50%" y="-50%" width="200%" height="200%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="0.65"/>
+  </filter>
+</defs>
+  <g class="crate-root">
+  <g class="crate-force-ring">
+    <ellipse cx="50" cy="57" rx="44" ry="51" fill="none" stroke="rgba(192,132,252,0.85)" stroke-width="0.7" stroke-dasharray="4 8" opacity="0.5"/>
+    <ellipse cx="50" cy="57" rx="39" ry="46" fill="none" stroke="rgba(236,72,153,0.55)" stroke-width="0.45" stroke-dasharray="2 11" opacity="0.42"/>
+  </g>
+  <g transform="translate(50,57) skewX(2) translate(-50,-57)">
+    <rect class="crate-hull" x="11" y="39" width="78" height="57" rx="9" ry="7"
+      fill="url(#hoa_void_mystery_r1-hull)" stroke="rgba(251,146,60,0.55)"/>
+    <rect class="crate-lid" x="13" y="13" width="74" height="24" rx="13" ry="9"
+      fill="url(#hoa_void_mystery_r1-lid)" stroke="rgba(251,146,60,0.55)"/>
+  </g>
+  <g transform="translate(50,58) scale(0.8899999999999999)">
+    <g class="crate-core-inner"><circle cx="0" cy="0" r="10" fill="url(#hoa_void_mystery_r1-core)" filter="url(#hoa_void_mystery_r1-blur)" opacity="0.92"/></g>
+  </g>
+  <g class="crate-burst-wrap" transform="translate(50,57)">
+    <circle class="crate-burst" cx="0" cy="0" r="12" fill="url(#hoa_void_mystery_r1-burst)" opacity="0"/>
+  </g>
+  <path class="crate-crack" d="M38,48 L42,58 L36,68 M58,46 L54,60 L62,72" fill="none" stroke="rgba(248,113,113,0.85)" stroke-width="0.9" opacity="0" stroke-linecap="round"/>
+</g>
+</svg>

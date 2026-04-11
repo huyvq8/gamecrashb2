@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 118" id="thuy_storm_calm_r2" aria-hidden="true" focusable="false">
+<defs>
+  <linearGradient id="thuy_storm_calm_r2-hull" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#115e59"/>
+    <stop offset="100%" stop-color="#042f2e"/>
+  </linearGradient>
+  <linearGradient id="thuy_storm_calm_r2-lid" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#5eead4"/>
+    <stop offset="100%" stop-color="#0f766e"/>
+  </linearGradient>
+  <linearGradient id="thuy_storm_calm_r2-core" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#f1f5f9"/>
+    <stop offset="100%" stop-color="#475569"/>
+  </linearGradient>
+  <radialGradient id="thuy_storm_calm_r2-burst" cx="50%" cy="50%" r="50%">
+    <stop offset="0%" stop-color="rgba(254,243,199,0.95)"/>
+    <stop offset="45%" stop-color="rgba(52,211,153,0.45)"/>
+    <stop offset="100%" stop-color="rgba(52,211,153,0)"/>
+  </radialGradient>
+  <filter id="thuy_storm_calm_r2-blur" x="-50%" y="-50%" width="200%" height="200%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="0.65"/>
+  </filter>
+</defs>
+  <g class="crate-root">
+  <g class="crate-force-ring">
+    <ellipse cx="50" cy="57" rx="42" ry="49" fill="none" stroke="rgba(250,204,21,0.9)" stroke-width="1.2" stroke-dasharray="2 4" opacity="0.78"/>
+    <ellipse cx="50" cy="57" rx="46" ry="53" fill="none" stroke="rgba(96,165,250,0.75)" stroke-width="0.55" stroke-dasharray="10 5 2 5" opacity="0.58"/>
+  </g>
+  <g transform="translate(50,57) skewX(0) translate(-50,-57)">
+    <rect class="crate-hull" x="9" y="38" width="82" height="58" rx="20" ry="22"
+      fill="url(#thuy_storm_calm_r2-hull)" stroke="rgba(45,212,191,0.5)"/>
+    <rect class="crate-lid" x="11" y="13" width="78" height="24" rx="16" ry="12"
+      fill="url(#thuy_storm_calm_r2-lid)" stroke="rgba(45,212,191,0.5)"/>
+  </g>
+  <g transform="translate(50,58) scale(0.96)">
+    <g class="crate-core-inner"><circle cx="0" cy="0" r="9" fill="url(#thuy_storm_calm_r2-core)" stroke="rgba(148,163,184,0.4)" stroke-width="0.4"/></g>
+  </g>
+  <g class="crate-burst-wrap" transform="translate(50,57)">
+    <circle class="crate-burst" cx="0" cy="0" r="12" fill="url(#thuy_storm_calm_r2-burst)" opacity="0"/>
+  </g>
+  <path class="crate-crack" d="M38,48 L42,58 L36,68 M58,46 L54,60 L62,72" fill="none" stroke="rgba(248,113,113,0.85)" stroke-width="0.9" opacity="0" stroke-linecap="round"/>
+</g>
+</svg>

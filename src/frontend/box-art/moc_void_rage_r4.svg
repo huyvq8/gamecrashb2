@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 118" id="moc_void_rage_r4" aria-hidden="true" focusable="false">
+<defs>
+  <linearGradient id="moc_void_rage_r4-hull" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#3f6212"/>
+    <stop offset="100%" stop-color="#052e16"/>
+  </linearGradient>
+  <linearGradient id="moc_void_rage_r4-lid" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#bef264"/>
+    <stop offset="100%" stop-color="#365314"/>
+  </linearGradient>
+  <linearGradient id="moc_void_rage_r4-core" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#fca5a5"/>
+    <stop offset="100%" stop-color="#7f1d1d"/>
+  </linearGradient>
+  <radialGradient id="moc_void_rage_r4-burst" cx="50%" cy="50%" r="50%">
+    <stop offset="0%" stop-color="rgba(254,243,199,0.95)"/>
+    <stop offset="45%" stop-color="rgba(52,211,153,0.45)"/>
+    <stop offset="100%" stop-color="rgba(52,211,153,0)"/>
+  </radialGradient>
+  <filter id="moc_void_rage_r4-blur" x="-50%" y="-50%" width="200%" height="200%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="0.65"/>
+  </filter>
+</defs>
+  <g class="crate-root">
+  <g class="crate-force-ring">
+    <ellipse cx="50" cy="57" rx="44" ry="51" fill="none" stroke="rgba(192,132,252,0.85)" stroke-width="0.7" stroke-dasharray="4 8" opacity="0.5"/>
+    <ellipse cx="50" cy="57" rx="39" ry="46" fill="none" stroke="rgba(236,72,153,0.55)" stroke-width="0.45" stroke-dasharray="2 11" opacity="0.42"/>
+  </g>
+  <g transform="translate(50,57) skewX(-1.5) translate(-50,-57)">
+    <rect class="crate-hull" x="10" y="38" width="80" height="58" rx="16" ry="18"
+      fill="url(#moc_void_rage_r4-hull)" stroke="rgba(163,230,53,0.42)"/>
+    <rect class="crate-lid" x="12" y="13" width="76" height="24" rx="16" ry="12"
+      fill="url(#moc_void_rage_r4-lid)" stroke="rgba(163,230,53,0.42)"/>
+  </g>
+  <g transform="translate(50,58) scale(1.1)">
+    <g class="crate-core-inner"><polygon points="0,-12 3,-4 11,-4 5,2 8,11 0,6 -8,11 -5,2 -11,-4 -3,-4" fill="url(#moc_void_rage_r4-core)" stroke="rgba(127,29,29,0.6)" stroke-width="0.45"/></g>
+  </g>
+  <g class="crate-burst-wrap" transform="translate(50,57)">
+    <circle class="crate-burst" cx="0" cy="0" r="12" fill="url(#moc_void_rage_r4-burst)" opacity="0"/>
+  </g>
+  <path class="crate-crack" d="M38,48 L42,58 L36,68 M58,46 L54,60 L62,72" fill="none" stroke="rgba(248,113,113,0.85)" stroke-width="0.9" opacity="0" stroke-linecap="round"/>
+</g>
+</svg>

@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "npm install",
+    "gen:box-art": "node scripts/generate-box-art.mjs",
     "dev": "node src/backend/server.js",
     "start": "node src/backend/server.js",
     "test": "node --test tests/**/*.test.js"

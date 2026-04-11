@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 118" id="kim_air_envy_r2" aria-hidden="true" focusable="false">
+<defs>
+  <linearGradient id="kim_air_envy_r2-hull" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#52525b"/>
+    <stop offset="100%" stop-color="#0c0c0f"/>
+  </linearGradient>
+  <linearGradient id="kim_air_envy_r2-lid" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#e4e4e7"/>
+    <stop offset="100%" stop-color="#3f3f46"/>
+  </linearGradient>
+  <linearGradient id="kim_air_envy_r2-core" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#86efac"/>
+    <stop offset="100%" stop-color="#14532d"/>
+  </linearGradient>
+  <radialGradient id="kim_air_envy_r2-burst" cx="50%" cy="50%" r="50%">
+    <stop offset="0%" stop-color="rgba(254,243,199,0.95)"/>
+    <stop offset="45%" stop-color="rgba(52,211,153,0.45)"/>
+    <stop offset="100%" stop-color="rgba(52,211,153,0)"/>
+  </radialGradient>
+  <filter id="kim_air_envy_r2-blur" x="-50%" y="-50%" width="200%" height="200%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="0.65"/>
+  </filter>
+</defs>
+  <g class="crate-root">
+  <g class="crate-force-ring">
+    <ellipse cx="50" cy="57" rx="48" ry="54" fill="none" stroke="rgba(186,230,253,0.75)" stroke-width="0.42" stroke-dasharray="16 26" opacity="0.36"/>
+    <ellipse cx="50" cy="57" rx="35" ry="41" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="0.32" stroke-dasharray="22 30" opacity="0.26"/>
+  </g>
+  <g transform="translate(50,57) skewX(-4) translate(-50,-57)">
+    <rect class="crate-hull" x="12" y="40" width="76" height="56" rx="5" ry="5"
+      fill="url(#kim_air_envy_r2-hull)" stroke="rgba(226,232,240,0.45)"/>
+    <rect class="crate-lid" x="14" y="13" width="72" height="24" rx="9" ry="7"
+      fill="url(#kim_air_envy_r2-lid)" stroke="rgba(226,232,240,0.45)"/>
+  </g>
+  <g transform="translate(50,58) scale(0.96)">
+    <g class="crate-core-inner"><ellipse cx="-5" cy="0" rx="6" ry="9" fill="url(#kim_air_envy_r2-core)" opacity="0.9"/><ellipse cx="5" cy="0" rx="6" ry="9" fill="url(#kim_air_envy_r2-core)" opacity="0.9"/><line x1="0" y1="-10" x2="0" y2="10" stroke="rgba(20,83,45,0.5)" stroke-width="0.5"/></g>
+  </g>
+  <g class="crate-burst-wrap" transform="translate(50,57)">
+    <circle class="crate-burst" cx="0" cy="0" r="12" fill="url(#kim_air_envy_r2-burst)" opacity="0"/>
+  </g>
+  <path class="crate-crack" d="M38,48 L42,58 L36,68 M58,46 L54,60 L62,72" fill="none" stroke="rgba(248,113,113,0.85)" stroke-width="0.9" opacity="0" stroke-linecap="round"/>
+</g>
+</svg>

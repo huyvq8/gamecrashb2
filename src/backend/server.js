@@ -60,6 +60,19 @@ function sendJson(res, code, payload) {
   res.end(JSON.stringify(payload));
 }
 
+function pickContentType(filePath) {
+  if (filePath.endsWith('.css')) return 'text/css';
+  if (filePath.endsWith('.js')) return 'application/javascript';
+  if (filePath.endsWith('.svg')) return 'image/svg+xml; charset=utf-8';
+  if (filePath.endsWith('.png')) return 'image/png';
+  if (filePath.endsWith('.jpg') || filePath.endsWith('.jpeg')) return 'image/jpeg';
+  if (filePath.endsWith('.webp')) return 'image/webp';
+  if (filePath.endsWith('.ico')) return 'image/x-icon';
+  if (filePath.endsWith('.json')) return 'application/json';
+  if (filePath.endsWith('.woff2')) return 'font/woff2';
+  return 'text/html; charset=utf-8';
+}
+
 function readJson(req) {
   return new Promise((resolve) => {
     let raw = '';
@@ -91,11 +104,7 @@ function serveStatic(pathname, res) {
       res.end('Not found');
       return;
     }
-    const contentType = filePath.endsWith('.css')
-      ? 'text/css'
-      : filePath.endsWith('.js')
-        ? 'application/javascript'
-        : 'text/html';
+    const contentType = pickContentType(filePath);
     res.writeHead(200, { 'Content-Type': contentType });
     res.end(data);
   });

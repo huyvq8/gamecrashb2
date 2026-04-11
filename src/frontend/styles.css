@@ -27,7 +27,8 @@ body.doorbox-shake {
   padding-top: calc(34px + env(safe-area-inset-top, 0px));
   padding-left: max(22px, env(safe-area-inset-left, 0px));
   padding-right: max(22px, env(safe-area-inset-right, 0px));
-  padding-bottom: calc(208px + env(safe-area-inset-bottom, 0px));
+  /* Reserve space for fixed cta-dock (bet + TAKE/GO); loot-row must sit above it */
+  padding-bottom: calc(288px + env(safe-area-inset-bottom, 0px));
   overflow: hidden;
 }
 
@@ -48,7 +49,7 @@ body.doorbox-shake {
     'brand tools'
     'economy economy';
   gap: 10px 8px;
-  margin: 6px 0 20px;
+  margin: 6px 0 0;
   padding-bottom: 2px;
   position: relative;
   z-index: 2;
@@ -61,7 +62,7 @@ body.doorbox-shake {
     grid-template-columns: minmax(0, 1fr) auto auto;
     grid-template-areas: 'brand economy tools';
     gap: 10px 10px;
-    margin: 6px 0 22px;
+    margin: 6px 0 0;
   }
 }
 
@@ -280,9 +281,14 @@ body.doorbox-shake {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
-  gap: 0;
-  padding: 4px 0 6px;
+  /* flex-end pushed crates under the fixed bottom dock; start keeps hero + boxes in clear view */
+  justify-content: flex-start;
+  gap: 12px;
+  margin-top: 100px;
+  padding: 4px 0 10px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
 }
 
 .game-flow::before {
@@ -340,9 +346,9 @@ body.doorbox-shake {
 .hero-panel__mult {
   margin: 0;
   font-family: ui-monospace, 'Cascadia Code', 'Consolas', monospace;
-  font-size: clamp(1.05rem, 4.8vw, 1.55rem);
+  font-size: clamp(1.45rem, 6.5vw, 2.35rem);
   font-weight: 600;
-  line-height: 1.15;
+  line-height: 1.12;
   color: rgba(253, 224, 71, 0.72);
   text-shadow: 0 0 24px rgba(251, 191, 36, 0.22);
   transition: color 0.25s ease, transform 0.2s ease;
@@ -352,7 +358,7 @@ body.doorbox-shake {
 .hero-panel__mult--idle {
   color: rgba(244, 240, 232, 0.38);
   text-shadow: none;
-  font-size: clamp(1.35rem, 6vw, 1.95rem);
+  font-size: clamp(1.85rem, 9vw, 2.85rem);
   font-weight: 700;
 }
 
@@ -373,9 +379,9 @@ body.doorbox-shake {
 .hero-panel__payout {
   margin: 0;
   font-family: ui-monospace, 'Cascadia Code', 'Consolas', monospace;
-  font-size: clamp(1.55rem, 8vw, 2.65rem);
+  font-size: clamp(2.15rem, 11vw, 3.85rem);
   font-weight: 800;
-  line-height: 1.05;
+  line-height: 1.02;
   color: #fef08a;
   text-shadow:
     0 0 28px rgba(251, 191, 36, 0.38),
@@ -666,15 +672,20 @@ body.doorbox-shake {
 .loot-row {
   display: grid;
   gap: 18px;
-  margin-top: 8px;
-  margin-bottom: 18px;
+  margin-top: 0;
+  margin-bottom: 8px;
   position: relative;
-  z-index: 2;
+  z-index: 4;
+  flex-shrink: 0;
 }
 
 .loot-box {
   position: relative;
-  min-height: 152px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-height: 0;
   padding: 0;
   border: none;
   border-radius: 17px;
@@ -682,11 +693,13 @@ body.doorbox-shake {
   font-family: inherit;
   color: #f4f0e8;
   background: transparent;
-  perspective: 440px;
   animation: lootFloat 3.4s ease-in-out infinite;
   transition:
     transform 0.2s ease,
     filter 0.2s ease;
+  /* Composable: bx-el-*, bx-f-*, bx-em-*, bx-r* + boxSvg.js */
+  --bx-r-int: 1;
+  --bx-phase: 0;
 }
 
 .loot-box:nth-child(2) {
@@ -697,37 +710,218 @@ body.doorbox-shake {
   animation-delay: -2s;
 }
 
+.bx-r1 {
+  --bx-r-int: 0.82;
+}
+.bx-r2 {
+  --bx-r-int: 0.94;
+}
+.bx-r3 {
+  --bx-r-int: 1.08;
+}
+.bx-r4 {
+  --bx-r-int: 1.22;
+}
+
+
+/* --- Hộp: ảnh tĩnh /box-art/{element}_{force}_{emotion}_r{n}.svg hoặc fallback SVG inline --- */
+.loot-box__img,
+.loot-box__svg {
+  width: 100%;
+  max-width: 220px;
+  height: auto;
+  min-height: 118px;
+  aspect-ratio: 100 / 118;
+  margin: 0 auto;
+  display: block;
+  overflow: visible;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.5));
+  transition: transform 0.22s ease, filter 0.22s ease;
+}
+
+/* Fallback inline SVG: giữ tương thích animation phần trong (nếu cần) */
+.loot-box__svg .crate-hull,
+.loot-box__svg .crate-lid {
+  stroke-width: 1;
+}
+.loot-box__svg .crate-lid {
+  transform-origin: 50px 37px;
+  transition: transform 0.48s cubic-bezier(0.34, 1.3, 0.64, 1);
+}
+.loot-box__svg .crate-burst {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.loot-box__svg .crate-force-ring {
+  transform-origin: 50px 57px;
+}
+.bx-f-void .loot-box__svg .crate-force-ring {
+  animation: bxRingSpin 5.2s linear infinite;
+  opacity: 0.58;
+}
+.bx-f-air .loot-box__svg .crate-force-ring {
+  animation: bxRingSpin 7.8s linear infinite reverse;
+  opacity: 0.48;
+}
+.bx-f-storm .loot-box__svg .crate-force-ring {
+  animation: bxRingSpin 2.05s linear infinite;
+  opacity: 0.78;
+}
+.bx-f-tide .loot-box__svg .crate-force-ring {
+  animation: bxRingSpin 9s linear infinite;
+  opacity: 0.42;
+}
+@keyframes bxRingSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Ảnh tĩnh: nhịp nhẹ theo emotion (trên toàn ảnh) */
+.bx-em-greed .loot-box__img {
+  animation: bxImgPulse 2.15s ease-in-out infinite;
+  animation-delay: calc(-3.2s * var(--bx-phase, 0));
+}
+.bx-em-mystery .loot-box__img {
+  animation: bxImgMyst 2.85s ease-in-out infinite;
+  animation-delay: calc(-3.2s * var(--bx-phase, 0));
+}
+.bx-em-risk .loot-box__img {
+  animation: bxImgJitter 0.36s steps(2, end) infinite;
+}
+.bx-em-jackpot .loot-box__img {
+  animation: bxImgGem 3.05s ease-in-out infinite;
+}
+.bx-em-calm .loot-box__img {
+  animation: bxImgCalm 3.35s ease-in-out infinite;
+}
+.bx-em-fear .loot-box__img {
+  animation: bxImgFear 1.9s ease-in-out infinite;
+}
+.bx-em-hope .loot-box__img {
+  animation: bxImgHope 2.6s ease-in-out infinite;
+}
+.bx-em-rage .loot-box__img {
+  animation: bxImgRage 0.55s ease-in-out infinite alternate;
+}
+.bx-em-envy .loot-box__img {
+  animation: bxImgEnvy 2.4s ease-in-out infinite;
+}
+.bx-em-despair .loot-box__img {
+  animation: bxImgDespair 3.8s ease-in-out infinite;
+}
+
+@keyframes bxImgPulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.04);
+  }
+}
+@keyframes bxImgMyst {
+  0%,
+  100% {
+    opacity: 0.92;
+    filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.5));
+  }
+  50% {
+    opacity: 1;
+    filter: drop-shadow(0 12px 22px rgba(148, 163, 184, 0.35));
+  }
+}
+@keyframes bxImgJitter {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(0.5px, -0.5px);
+  }
+}
+@keyframes bxImgGem {
+  0%,
+  100% {
+    filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.5)) hue-rotate(0deg);
+  }
+  50% {
+    filter: drop-shadow(0 12px 24px rgba(99, 102, 241, 0.45)) hue-rotate(12deg);
+  }
+}
+@keyframes bxImgCalm {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.02);
+  }
+}
+@keyframes bxImgFear {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(0.97);
+  }
+}
+@keyframes bxImgHope {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+@keyframes bxImgRage {
+  from {
+    transform: rotate(-1.5deg) scale(1.02);
+  }
+  to {
+    transform: rotate(1.5deg) scale(1.05);
+  }
+}
+@keyframes bxImgEnvy {
+  0%,
+  100% {
+    transform: scaleX(1);
+  }
+  50% {
+    transform: scaleX(1.03);
+  }
+}
+@keyframes bxImgDespair {
+  0%,
+  100% {
+    opacity: 0.88;
+    filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.55)) brightness(0.95);
+  }
+  50% {
+    opacity: 0.72;
+    filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.6)) brightness(0.88);
+  }
+}
+
+.loot-box--tempting .loot-box__img {
+  filter: brightness(1.1) saturate(1.08) drop-shadow(0 12px 22px rgba(251, 191, 36, 0.35)) !important;
+}
+
 /* Session “hot” crate: slightly larger glow + lift (no text). */
 .loot-box--favored {
   transform-origin: 50% 80%;
   animation-duration: 3s;
 }
 
-.loot-box--favored .loot-box__glow {
-  opacity: 0.72;
-  animation:
-    lootGlowPulse 1.85s ease-in-out infinite,
-    idleAuraWash 4.2s ease-in-out infinite;
-  filter: blur(11px) brightness(1.08);
-}
-
-.loot-box--favored .loot-box__body {
-  border-color: rgba(253, 224, 71, 0.42);
-  box-shadow:
-    0 5px 0 #0a0812,
-    0 12px 28px rgba(0, 0, 0, 0.55),
-    0 0 22px rgba(251, 191, 36, 0.22),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1);
-}
-
-.loot-box--favored .loot-box__facet {
-  transform: rotate(45deg) scale(1.08);
-}
-
-.stage[data-screen='pre-run'] .loot-box__orbit,
-.stage[data-screen='playing'] .loot-box__orbit {
-  opacity: 0.82;
-  animation-duration: 3.1s;
+.loot-box--favored .loot-box__img,
+.loot-box--favored .loot-box__svg {
+  filter: drop-shadow(0 14px 28px rgba(251, 191, 36, 0.42));
 }
 
 @keyframes lootFloat {
@@ -740,326 +934,9 @@ body.doorbox-shake {
   }
 }
 
-.loot-box__orbit {
-  position: absolute;
-  inset: -16px;
-  border-radius: 22px;
-  pointer-events: none;
-  z-index: 0;
-  opacity: 0.72;
-  background:
-    radial-gradient(circle at 50% 0%, rgba(253, 224, 71, 0.95) 0 2px, transparent 3px),
-    radial-gradient(circle at 88% 12%, rgba(250, 204, 21, 0.9) 0 1.5px, transparent 2.5px),
-    radial-gradient(circle at 100% 45%, rgba(167, 243, 208, 0.75) 0 1.5px, transparent 2.5px),
-    radial-gradient(circle at 92% 88%, rgba(253, 224, 71, 0.88) 0 2px, transparent 3px),
-    radial-gradient(circle at 50% 100%, rgba(251, 191, 36, 0.9) 0 2px, transparent 3px),
-    radial-gradient(circle at 8% 88%, rgba(254, 240, 138, 0.85) 0 1.5px, transparent 2.5px),
-    radial-gradient(circle at 0% 50%, rgba(253, 224, 71, 0.8) 0 1.5px, transparent 2.5px),
-    radial-gradient(circle at 12% 12%, rgba(196, 181, 253, 0.75) 0 1.5px, transparent 2.5px),
-    radial-gradient(circle at 72% 0%, rgba(255, 255, 255, 0.55) 0 1px, transparent 2px),
-    radial-gradient(circle at 28% 100%, rgba(52, 211, 153, 0.5) 0 1px, transparent 2px);
-  filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.35));
-  animation: orbitSparkle 3.4s linear infinite;
-}
-
-@keyframes orbitSparkle {
-  0% {
-    transform: rotate(0deg) scale(1);
-    opacity: 0.5;
-  }
-  50% {
-    opacity: 0.95;
-  }
-  100% {
-    transform: rotate(360deg) scale(1);
-    opacity: 0.5;
-  }
-}
-
-.loot-box__glow {
-  position: absolute;
-  inset: -4px;
-  border-radius: 19px;
-  background: linear-gradient(135deg, rgba(251, 191, 36, 0.35), rgba(168, 85, 247, 0.2), rgba(251, 191, 36, 0.25));
-  opacity: 0.55;
-  filter: blur(10px);
-  z-index: 0;
-  animation:
-    lootGlowPulse 2.1s ease-in-out infinite,
-    idleAuraWash 5.5s ease-in-out infinite;
-  pointer-events: none;
-}
-
-@keyframes lootGlowPulse {
-  0%,
-  100% {
-    opacity: 0.48;
-    transform: scale(0.97);
-  }
-  50% {
-    opacity: 0.82;
-    transform: scale(1.04);
-  }
-}
-
-@keyframes idleAuraWash {
-  0%,
-  100% {
-    filter: blur(10px) hue-rotate(0deg);
-  }
-  33% {
-    filter: blur(11px) hue-rotate(8deg);
-  }
-  66% {
-    filter: blur(9px) hue-rotate(-6deg);
-  }
-}
-
-.loot-box__particles {
-  position: absolute;
-  inset: 0;
-  border-radius: 16px;
-  overflow: hidden;
-  pointer-events: none;
-  z-index: 1;
-  opacity: 0.68;
-  background-image:
-    radial-gradient(2px 2px at 18% 28%, rgba(253, 224, 71, 0.95), transparent),
-    radial-gradient(2px 2px at 82% 22%, rgba(251, 191, 36, 0.95), transparent),
-    radial-gradient(2px 2px at 72% 78%, rgba(167, 243, 208, 0.9), transparent),
-    radial-gradient(2px 2px at 28% 72%, rgba(196, 181, 253, 0.9), transparent),
-    radial-gradient(3px 3px at 50% 12%, rgba(255, 255, 255, 0.65), transparent),
-    radial-gradient(2px 2px at 92% 55%, rgba(251, 191, 36, 0.85), transparent),
-    radial-gradient(2px 2px at 40% 55%, rgba(253, 224, 71, 0.55), transparent),
-    radial-gradient(2px 2px at 65% 38%, rgba(250, 250, 250, 0.35), transparent),
-    radial-gradient(1.5px 1.5px at 8% 48%, rgba(253, 224, 71, 0.75), transparent),
-    radial-gradient(1.5px 1.5px at 94% 38%, rgba(167, 243, 208, 0.7), transparent),
-    radial-gradient(1.5px 1.5px at 44% 18%, rgba(196, 181, 253, 0.65), transparent),
-    radial-gradient(1.5px 1.5px at 58% 88%, rgba(251, 191, 36, 0.7), transparent),
-    radial-gradient(2px 2px at 30% 92%, rgba(255, 255, 255, 0.45), transparent),
-    radial-gradient(1.5px 1.5px at 76% 12%, rgba(253, 224, 71, 0.55), transparent);
-  animation: particleDrift 3.15s ease-in-out infinite, particleTwinkle 1.85s ease-in-out infinite;
-}
-
-.stage[data-screen='pre-run'] .loot-box__particles,
-.stage[data-screen='playing'] .loot-box__particles {
-  opacity: 0.8;
-  animation: particleDrift 2.2s ease-in-out infinite, particleTwinkle 1.35s ease-in-out infinite;
-}
-
-@keyframes particleTwinkle {
-  0%,
-  100% {
-    filter: brightness(0.9);
-  }
-  50% {
-    filter: brightness(1.32);
-  }
-}
-
-@keyframes particleDrift {
-  0%,
-  100% {
-    transform: translate(0, 0) rotate(0deg);
-    opacity: 0.5;
-  }
-  33% {
-    transform: translate(4px, -5px) rotate(5deg);
-    opacity: 0.72;
-  }
-  66% {
-    transform: translate(-5px, 3px) rotate(-4deg);
-    opacity: 0.6;
-  }
-}
-
-.loot-box__body {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  height: 100%;
-  min-height: 148px;
-  padding: 12px 8px 12px;
-  border-radius: 17px;
-  background: linear-gradient(165deg, #3b3254 0%, #1e1a2e 42%, #151222 100%);
-  box-shadow:
-    0 5px 0 #0a0812,
-    0 12px 28px rgba(0, 0, 0, 0.55),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1),
-    inset 0 -10px 24px rgba(0, 0, 0, 0.4),
-    inset 2px 0 0 rgba(255, 255, 255, 0.04),
-    inset -2px 0 0 rgba(0, 0, 0, 0.2);
-  border: 1px solid rgba(251, 191, 36, 0.2);
-  transform-style: preserve-3d;
-  transition:
-    box-shadow 0.2s ease,
-    border-color 0.2s ease,
-    transform 0.2s ease;
-}
-
-.loot-box__body::before {
-  content: '';
-  position: absolute;
-  inset: 2px;
-  border-radius: 14px;
-  pointer-events: none;
-  z-index: 1;
-  opacity: 0.55;
-  background:
-    linear-gradient(125deg, rgba(255, 255, 255, 0.12) 0%, transparent 42%),
-    linear-gradient(305deg, rgba(255, 255, 255, 0.04) 0%, transparent 38%);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
-}
-
-.loot-box__lid {
-  position: absolute;
-  top: 0;
-  left: 4%;
-  right: 4%;
-  height: 38%;
-  border-radius: 12px 12px 4px 4px;
-  background: linear-gradient(180deg, #5b5270 0%, #3d3555 100%);
-  box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.12),
-    0 4px 8px rgba(0, 0, 0, 0.4);
-  transform-origin: 50% 100%;
-  transition: transform 0.45s cubic-bezier(0.34, 1.3, 0.64, 1);
-  z-index: 5;
-}
-
-.loot-box__shine {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 38%;
-  bottom: 0;
-  border-radius: 0 0 14px 14px;
-  overflow: hidden;
-  pointer-events: none;
-  z-index: 2;
-}
-
-.loot-box__shine::after {
-  content: '';
-  position: absolute;
-  top: -20%;
-  left: -40%;
-  width: 55%;
-  height: 140%;
-  background: linear-gradient(
-    100deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0) 35%,
-    rgba(255, 255, 255, 0.22) 48%,
-    rgba(255, 248, 220, 0.35) 50%,
-    rgba(255, 255, 255, 0.18) 52%,
-    transparent 65%,
-    transparent 100%
-  );
-  transform: skewX(-12deg);
-  animation: shineSweep 4.2s ease-in-out infinite;
-}
-
-@keyframes shineSweep {
-  0% {
-    transform: skewX(-12deg) translateX(-30%);
-    opacity: 0;
-  }
-  8% {
-    opacity: 1;
-  }
-  45% {
-    transform: skewX(-12deg) translateX(220%);
-    opacity: 1;
-  }
-  46%,
-  100% {
-    opacity: 0;
-    transform: skewX(-12deg) translateX(220%);
-  }
-}
-
-.loot-box__badge {
-  position: absolute;
-  top: 42%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: radial-gradient(circle, #fef08a 0%, #f59e0b 100%);
-  z-index: 4;
-  opacity: 0;
-  pointer-events: none;
-  box-shadow: 0 0 12px rgba(251, 191, 36, 0.75);
-}
-
-.loot-box--tempting .loot-box__badge {
-  animation: badgeFlicker 1s ease-out;
-}
-
-.loot-box--tempting .loot-box__facet {
-  animation: facetPulseTempt 1s ease-out;
-}
-
-.loot-box--tempting .loot-box__hint-label {
-  color: rgba(254, 243, 199, 0.95);
-  text-shadow: 0 0 12px rgba(251, 191, 36, 0.35);
-}
-
-@keyframes badgeFlicker {
-  0%,
-  100% {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(0.4);
-  }
-  35%,
-  75% {
-    opacity: 1;
-    transform: translate(-50%, -50%) scale(1.15);
-  }
-}
-
-@keyframes facetPulseTempt {
-  0%,
-  100% {
-    transform: rotate(45deg) scale(1);
-    filter: brightness(1);
-  }
-  50% {
-    transform: rotate(45deg) scale(1.08);
-    filter: brightness(1.2);
-    box-shadow:
-      0 0 28px rgba(251, 191, 36, 0.55),
-      inset 0 1px 0 rgba(255, 255, 255, 0.35);
-  }
-}
-
-.loot-box__facet {
-  position: relative;
-  z-index: 6;
-  width: 34px;
-  height: 34px;
-  flex-shrink: 0;
-  margin-top: 18px;
-  transform: rotate(45deg);
-  border-radius: 7px;
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.28) 0%, rgba(253, 224, 71, 0.45) 45%, rgba(245, 158, 11, 0.35) 100%);
-  box-shadow:
-    0 0 18px rgba(251, 191, 36, 0.4),
-    inset 0 1px 0 rgba(255, 255, 255, 0.35),
-    inset 0 -2px 8px rgba(0, 0, 0, 0.25);
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
-}
-
 .loot-box__hint-label {
-  position: relative;
-  z-index: 6;
-  margin-top: 10px;
-  font-size: 0.6rem;
+  margin-top: 2px;
+  font-size: 0.56rem;
   font-weight: 700;
   font-style: italic;
   letter-spacing: 0.02em;
@@ -1072,59 +949,44 @@ body.doorbox-shake {
   transition: color 0.2s ease, text-shadow 0.2s ease;
 }
 
-.loot-box:hover:not(:disabled) .loot-box__body {
-  transform: translateY(-2px) scale(1.03);
-  border-color: rgba(251, 191, 36, 0.45);
-  box-shadow:
-    0 7px 0 #0a0812,
-    0 16px 36px rgba(0, 0, 0, 0.55),
-    0 0 28px rgba(251, 191, 36, 0.35),
-    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+.loot-box--tempting .loot-box__hint-label {
+  color: rgba(254, 243, 199, 0.95);
+  text-shadow: 0 0 12px rgba(251, 191, 36, 0.35);
 }
 
-.loot-box:hover:not(:disabled) .loot-box__glow {
-  opacity: 0.95;
-  filter: blur(12px);
-  animation: boxHoverGlowPulse 1.35s ease-in-out infinite;
+.bx-el-kim .loot-box__hint-label,
+.bx-el-thuy .loot-box__hint-label,
+.bx-el-hoa .loot-box__hint-label,
+.bx-el-moc .loot-box__hint-label,
+.bx-el-tho .loot-box__hint-label {
+  color: rgba(254, 243, 199, 0.78);
 }
 
-.loot-box:hover:not(:disabled) .loot-box__facet {
-  box-shadow:
-    0 0 26px rgba(251, 191, 36, 0.55),
-    inset 0 1px 0 rgba(255, 255, 255, 0.4),
-    inset 0 -2px 8px rgba(0, 0, 0, 0.25);
-  transform: rotate(45deg) scale(1.06);
+.bx-el-thuy .loot-box__hint-label {
+  color: rgba(204, 251, 241, 0.85);
 }
 
-@keyframes boxHoverGlowPulse {
-  0%,
-  100% {
-    opacity: 0.88;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.04);
-  }
+.bx-el-hoa .loot-box__hint-label {
+  color: rgba(254, 215, 170, 0.88);
 }
 
-.loot-box:hover:not(:disabled) .loot-box__particles {
-  opacity: 1;
-  animation-duration: 1.85s, 1.4s;
+.bx-el-moc .loot-box__hint-label {
+  color: rgba(236, 252, 203, 0.85);
 }
 
-.loot-box:hover:not(:disabled) .loot-box__orbit {
-  opacity: 1;
-  animation-duration: 2.1s;
-  filter: drop-shadow(0 0 10px rgba(251, 191, 36, 0.55));
+.bx-el-tho .loot-box__hint-label {
+  color: rgba(231, 229, 228, 0.82);
 }
 
-.loot-box:hover:not(:disabled) .loot-box__shine::after {
-  animation-duration: 2.6s;
+.loot-box:hover:not(:disabled) .loot-box__img,
+.loot-box:hover:not(:disabled) .loot-box__svg {
+  transform: translateY(-4px) scale(1.06);
+  filter: drop-shadow(0 16px 28px rgba(0, 0, 0, 0.55));
 }
 
-.loot-box:active:not(:disabled) .loot-box__body {
-  transform: translateY(2px) scale(1.01);
+.loot-box:active:not(:disabled) .loot-box__img,
+.loot-box:active:not(:disabled) .loot-box__svg {
+  transform: translateY(1px) scale(1.02);
 }
 
 .loot-box:disabled {
@@ -1132,146 +994,27 @@ body.doorbox-shake {
   animation: none;
 }
 
-.loot-box:disabled .loot-box__glow {
-  opacity: 0.2;
-  animation: none;
+.loot-box:disabled:not(.loot-box--charging) .loot-box__img {
+  animation: none !important;
 }
 
-.loot-box:disabled .loot-box__particles {
-  opacity: 0.2;
-  animation: none;
+/* PRE_RUN: buttons are disabled but must stay clearly visible (was ~invisible on dark hull). */
+.loot-box:disabled:not(.loot-box--peer-dim) .loot-box__img,
+.loot-box:disabled:not(.loot-box--peer-dim) .loot-box__svg {
+  opacity: 0.96;
+  filter: grayscale(0.08) brightness(0.97) drop-shadow(0 8px 14px rgba(0, 0, 0, 0.4));
 }
 
-.loot-box:disabled .loot-box__orbit {
-  opacity: 0.12;
-  animation: none;
+.loot-box--peer-dim .loot-box__img,
+.loot-box--peer-dim .loot-box__svg {
+  opacity: 0.58;
+  transform: scale(0.93);
+  filter: grayscale(0.35) brightness(0.82);
 }
 
-.loot-box:disabled .loot-box__shine::after {
-  animation: none;
-  opacity: 0;
-}
-
-.loot-box:disabled .loot-box__body {
-  opacity: 0.42;
-  filter: grayscale(0.35);
-  box-shadow: 0 2px 0 #0a0812;
-}
-
-.loot-box--peer-dim .loot-box__body {
-  opacity: 0.38;
-  filter: grayscale(0.45) brightness(0.75);
-  transform: scale(0.96);
-}
-
-.loot-box--peer-dim .loot-box__glow {
-  opacity: 0.2;
-}
-
-.loot-box--peer-dim .loot-box__particles {
-  opacity: 0.25;
-}
-
-.loot-box--peer-dim .loot-box__orbit {
-  opacity: 0.22;
-  animation-duration: 6s;
-}
-
-.loot-box.loot-box--selected .loot-box__body {
-  border-color: rgba(254, 243, 199, 0.65);
-  box-shadow:
-    0 5px 0 #0a0812,
-    0 0 0 2px rgba(251, 191, 36, 0.45),
-    0 14px 36px rgba(0, 0, 0, 0.55),
-    inset 0 1px 0 rgba(255, 255, 255, 0.14);
-}
-
-.loot-box--bloom .loot-box__glow {
-  background: linear-gradient(135deg, rgba(45, 212, 191, 0.45), rgba(52, 211, 153, 0.25), rgba(167, 243, 208, 0.3));
-}
-
-.loot-box--bloom .loot-box__body {
-  background: linear-gradient(165deg, #1e3d3a 0%, #134e4a 38%, #0f172a 100%);
-  border-color: rgba(45, 212, 191, 0.35);
-}
-
-.loot-box--bloom .loot-box__lid {
-  background: linear-gradient(180deg, #5eead4 0%, #2dd4bf 35%, #0f766e 100%);
-  box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.25),
-    0 4px 10px rgba(0, 0, 0, 0.45);
-}
-
-.loot-box--bloom .loot-box__orbit {
-  filter: drop-shadow(0 0 8px rgba(45, 212, 191, 0.45));
-}
-
-.loot-box--bloom .loot-box__facet {
-  background: linear-gradient(145deg, #ccfbf1 0%, #2dd4bf 45%, #0f766e 100%);
-  box-shadow:
-    0 0 18px rgba(45, 212, 191, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.35),
-    inset 0 -2px 8px rgba(0, 0, 0, 0.25);
-}
-
-.loot-box--bloom .loot-box__hint-label {
-  color: rgba(204, 251, 241, 0.88);
-}
-
-.loot-box--gold .loot-box__glow {
-  background: linear-gradient(135deg, rgba(251, 191, 36, 0.55), rgba(245, 158, 11, 0.4), rgba(253, 224, 71, 0.35));
-}
-
-.loot-box--gold .loot-box__body {
-  background: linear-gradient(165deg, #4a3d1f 0%, #3d2c0a 40%, #1c1410 100%);
-  border-color: rgba(251, 191, 36, 0.45);
-}
-
-.loot-box--gold .loot-box__lid {
-  background: linear-gradient(180deg, #fde68a 0%, #f59e0b 45%, #b45309 100%);
-  box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.35),
-    0 4px 10px rgba(0, 0, 0, 0.5);
-}
-
-.loot-box--gold .loot-box__facet {
-  background: linear-gradient(145deg, #fef9c3 0%, #fbbf24 50%, #b45309 100%);
-}
-
-.loot-box--gold .loot-box__hint-label {
-  color: rgba(254, 240, 138, 0.9);
-}
-
-.loot-box--void .loot-box__glow {
-  background: linear-gradient(135deg, rgba(192, 132, 252, 0.45), rgba(236, 72, 153, 0.3), rgba(99, 102, 241, 0.35));
-}
-
-.loot-box--void .loot-box__body {
-  background: linear-gradient(165deg, #3b2f4d 0%, #281e3d 42%, #120a1c 100%);
-  border-color: rgba(192, 132, 252, 0.35);
-}
-
-.loot-box--void .loot-box__lid {
-  background: linear-gradient(180deg, #c084fc 0%, #7c3aed 50%, #4c1d95 100%);
-  box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.15),
-    0 4px 10px rgba(0, 0, 0, 0.55);
-}
-
-.loot-box--void .loot-box__facet {
-  background: linear-gradient(145deg, #fae8ff 0%, #c084fc 45%, #6d28d9 100%);
-  box-shadow:
-    0 0 20px rgba(192, 132, 252, 0.5),
-    inset 0 1px 0 rgba(255, 255, 255, 0.3),
-    inset 0 -2px 8px rgba(0, 0, 0, 0.3);
-}
-
-.loot-box--void .loot-box__hint-label {
-  color: rgba(243, 232, 255, 0.88);
-}
-
-.loot-box:disabled .loot-box__body {
-  filter: saturate(0.55);
+.loot-box.loot-box--selected .loot-box__img,
+.loot-box.loot-box--selected .loot-box__svg {
+  filter: drop-shadow(0 0 22px rgba(251, 191, 36, 0.55));
 }
 
 .loot-box.loot-box--charging {
@@ -1279,193 +1022,128 @@ body.doorbox-shake {
   animation: none;
 }
 
-.loot-box.loot-box--charging .loot-box__glow {
-  opacity: 1;
-  filter: blur(8px);
-  animation: chargeGlow 0.55s ease-in-out infinite alternate;
+.loot-box.loot-box--charging .loot-box__img,
+.loot-box.loot-box--charging .loot-box__svg {
+  animation: bxSvgCharge 0.55s ease-in-out infinite alternate;
 }
 
-.loot-box.loot-box--charging .loot-box__particles {
-  opacity: 1;
-  animation: particleDrift 0.65s linear infinite, particleTwinkle 0.45s ease-in-out infinite;
-}
-
-.loot-box.loot-box--charging .loot-box__orbit {
-  animation: orbitSparkle 0.55s linear infinite;
-  opacity: 1;
-  filter: drop-shadow(0 0 14px rgba(251, 191, 36, 0.7));
-}
-
-@keyframes chargeGlow {
+@keyframes bxSvgCharge {
   from {
-    box-shadow: 0 0 20px rgba(251, 191, 36, 0.4);
-    opacity: 0.85;
+    filter: drop-shadow(0 6px 16px rgba(251, 191, 36, 0.45));
   }
   to {
-    box-shadow: 0 0 40px rgba(254, 243, 199, 0.75);
-    opacity: 1;
+    filter: drop-shadow(0 14px 40px rgba(254, 243, 199, 0.72));
   }
 }
 
-.loot-box.loot-box--charging .loot-box__body {
-  border-color: rgba(251, 191, 36, 0.85);
-  box-shadow:
-    0 5px 0 #0a0812,
-    0 0 0 2px rgba(251, 191, 36, 0.65),
-    0 0 32px rgba(251, 191, 36, 0.45),
-    inset 0 0 24px rgba(251, 191, 36, 0.12);
+.loot-box--open-safe .loot-box__svg .crate-lid {
+  transform: rotate(-102deg);
 }
 
-.loot-box--open-safe .loot-box__shine::after {
-  animation: none;
-  opacity: 0;
+.loot-box--open-safe .loot-box__svg .crate-hull {
+  animation: safeHullFlash 0.65s ease-out;
 }
 
-.loot-box--open-safe .loot-box__lid {
-  transform: rotateX(-118deg);
+.loot-box--open-safe .loot-box__img {
+  animation: safeImgPop 0.75s ease-out;
 }
 
-.loot-box--open-safe .loot-box__body {
-  animation: safeBoxBurst 0.65s ease-out;
-}
-
-.loot-box--open-safe .loot-box__glow {
-  background: radial-gradient(circle, rgba(254, 243, 199, 0.9), rgba(52, 211, 153, 0.35));
-  opacity: 1;
-  animation: safeLightBurst 0.7s ease-out forwards;
-}
-
-@keyframes safeLightBurst {
+@keyframes safeImgPop {
   0% {
-    transform: scale(0.85);
-    opacity: 0.6;
+    filter: brightness(1) drop-shadow(0 10px 18px rgba(0, 0, 0, 0.5));
+    transform: scale(1);
   }
   40% {
-    transform: scale(1.35);
-    opacity: 1;
+    filter: brightness(1.35) drop-shadow(0 14px 32px rgba(52, 211, 153, 0.45));
+    transform: scale(1.06);
   }
   100% {
-    transform: scale(1.15);
-    opacity: 0.35;
+    filter: brightness(1) drop-shadow(0 10px 18px rgba(0, 0, 0, 0.45));
+    transform: scale(1);
   }
 }
 
-@keyframes safeBoxBurst {
+@keyframes safeHullFlash {
   0% {
     filter: brightness(1);
   }
   35% {
-    filter: brightness(1.35);
+    filter: brightness(1.38);
   }
   100% {
     filter: brightness(1);
   }
 }
 
-.loot-box--open-safe .loot-box__burst {
-  position: absolute;
-  inset: -30%;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.75) 0%, rgba(52, 211, 153, 0.25) 45%, transparent 70%);
-  z-index: 5;
-  pointer-events: none;
-  animation: burstRing 0.85s ease-out forwards;
+.loot-box--open-safe .loot-box__svg .crate-burst {
+  animation: bxBurstPop 0.9s ease-out forwards;
+  opacity: 1;
+  transform-origin: center;
 }
 
-@keyframes burstRing {
+@keyframes bxBurstPop {
   0% {
-    transform: scale(0.2);
-    opacity: 1;
+    transform: scale(0.12);
+    opacity: 0.95;
   }
   100% {
-    transform: scale(1.6);
+    transform: scale(5);
     opacity: 0;
   }
 }
 
-.loot-box--open-safe .loot-box__spark-burst {
-  position: absolute;
-  inset: 0;
-  z-index: 6;
-  pointer-events: none;
-  background-image:
-    radial-gradient(3px 3px at 50% 50%, #fef9c3, transparent),
-    radial-gradient(2px 2px at 20% 40%, #86efac, transparent),
-    radial-gradient(2px 2px at 80% 35%, #fde047, transparent),
-    radial-gradient(2px 2px at 65% 70%, #a7f3d0, transparent),
-    radial-gradient(2px 2px at 35% 75%, #fef08a, transparent);
-  animation: sparkExplode 0.75s ease-out forwards;
+.loot-box--open-trap .loot-box__svg .crate-lid {
+  transform: rotate(-36deg) translate(2px, 5px);
+  filter: brightness(0.5);
 }
 
-@keyframes sparkExplode {
-  0% {
-    transform: scale(0.4);
-    opacity: 1;
-  }
-  100% {
-    transform: scale(2.4);
-    opacity: 0;
-  }
+.loot-box--open-trap .loot-box__svg .crate-root {
+  animation: trapSvgShake 0.55s ease-out;
 }
 
-.loot-box--open-trap .loot-box__lid {
-  transform: rotateX(-40deg) translateY(8px);
-  background: linear-gradient(180deg, #57534e 0%, #292524 100%);
+.loot-box--open-trap .loot-box__img {
+  animation: trapImgShake 0.55s ease-out;
+  filter: drop-shadow(0 10px 24px rgba(248, 113, 113, 0.55)) brightness(0.85);
 }
 
-.loot-box--open-trap .loot-box__body {
-  animation: trapBoxBreak 0.55s ease-out;
-  border-color: rgba(248, 113, 113, 0.6);
-}
-
-@keyframes trapBoxBreak {
+@keyframes trapSvgShake {
   0%,
   100% {
     transform: translate(0, 0);
   }
   15% {
-    transform: translate(-4px, 2px) rotate(-2deg);
+    transform: translate(-3px, 2px) rotate(-1.5deg);
   }
   30% {
-    transform: translate(5px, -3px) rotate(2deg);
+    transform: translate(4px, -2px) rotate(1.5deg);
   }
   45% {
-    transform: translate(-3px, 1px);
+    transform: translate(-2px, 1px);
   }
 }
 
-.loot-box--open-trap .loot-box__glow {
-  background: radial-gradient(circle, rgba(248, 113, 113, 0.5), rgba(69, 10, 10, 0.6));
-  opacity: 0.9;
-  animation: none;
-}
-
-.loot-box--open-trap .loot-box__shine::after {
-  animation: none;
-  opacity: 0;
-}
-
-.loot-box--open-trap .loot-box__crack {
-  position: absolute;
-  inset: 12% 8%;
-  z-index: 5;
-  pointer-events: none;
-  background: linear-gradient(
-    125deg,
-    transparent 44%,
-    rgba(0, 0, 0, 0.45) 46%,
-    rgba(248, 113, 113, 0.35) 48%,
-    rgba(0, 0, 0, 0.5) 50%,
-    transparent 52%
-  );
-  opacity: 0;
-  animation: crackShow 0.4s ease-out 0.1s forwards;
-}
-
-@keyframes crackShow {
-  to {
-    opacity: 1;
+@keyframes trapImgShake {
+  0%,
+  100% {
+    transform: translate(0, 0);
   }
+  15% {
+    transform: translate(-3px, 2px) rotate(-1.5deg);
+  }
+  30% {
+    transform: translate(4px, -2px) rotate(1.5deg);
+  }
+  45% {
+    transform: translate(-2px, 1px);
+  }
+}
+
+.loot-box--open-trap .loot-box__svg .crate-crack {
+  opacity: 1;
+}
+
+.loot-box--open-trap .loot-box__svg {
+  filter: drop-shadow(0 10px 24px rgba(248, 113, 113, 0.5));
 }
 
 .stage--trap-hit::after {
