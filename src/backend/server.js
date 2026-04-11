@@ -22,7 +22,8 @@ const server = http.createServer(async (req, res) => {
       door_count: config.door_count,
       theme: config.theme,
       max_steps: config.max_steps,
-      min_safe_before_cashout: config.min_safe_before_cashout
+      min_safe_before_cashout: config.min_safe_before_cashout,
+      reward_multipliers_by_safe_step: config.reward_multipliers_by_safe_step
     });
   }
 
