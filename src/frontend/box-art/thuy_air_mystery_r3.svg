@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 118" id="thuy_air_mystery_r3" aria-hidden="true" focusable="false">
+<defs>
+  <linearGradient id="thuy_air_mystery_r3-hull" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#115e59"/>
+    <stop offset="100%" stop-color="#042f2e"/>
+  </linearGradient>
+  <linearGradient id="thuy_air_mystery_r3-lid" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#5eead4"/>
+    <stop offset="100%" stop-color="#0f766e"/>
+  </linearGradient>
+  <linearGradient id="thuy_air_mystery_r3-core" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#cbd5e1"/>
+    <stop offset="100%" stop-color="#1e293b"/>
+  </linearGradient>
+  <radialGradient id="thuy_air_mystery_r3-burst" cx="50%" cy="50%" r="50%">
+    <stop offset="0%" stop-color="rgba(254,243,199,0.95)"/>
+    <stop offset="45%" stop-color="rgba(52,211,153,0.45)"/>
+    <stop offset="100%" stop-color="rgba(52,211,153,0)"/>
+  </radialGradient>
+  <filter id="thuy_air_mystery_r3-blur" x="-50%" y="-50%" width="200%" height="200%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="0.65"/>
+  </filter>
+</defs>
+  <g class="crate-root">
+  <g class="crate-force-ring">
+    <ellipse cx="50" cy="57" rx="48" ry="54" fill="none" stroke="rgba(186,230,253,0.75)" stroke-width="0.42" stroke-dasharray="16 26" opacity="0.36"/>
+    <ellipse cx="50" cy="57" rx="35" ry="41" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="0.32" stroke-dasharray="22 30" opacity="0.26"/>
+  </g>
+  <g transform="translate(50,57) skewX(0) translate(-50,-57)">
+    <rect class="crate-hull" x="9" y="38" width="82" height="58" rx="20" ry="22"
+      fill="url(#thuy_air_mystery_r3-hull)" stroke="rgba(45,212,191,0.5)"/>
+    <rect class="crate-lid" x="11" y="13" width="78" height="24" rx="16" ry="12"
+      fill="url(#thuy_air_mystery_r3-lid)" stroke="rgba(45,212,191,0.5)"/>
+  </g>
+  <g transform="translate(50,58) scale(1.03)">
+    <g class="crate-core-inner"><circle cx="0" cy="0" r="10" fill="url(#thuy_air_mystery_r3-core)" filter="url(#thuy_air_mystery_r3-blur)" opacity="0.92"/></g>
+  </g>
+  <g class="crate-burst-wrap" transform="translate(50,57)">
+    <circle class="crate-burst" cx="0" cy="0" r="12" fill="url(#thuy_air_mystery_r3-burst)" opacity="0"/>
+  </g>
+  <path class="crate-crack" d="M38,48 L42,58 L36,68 M58,46 L54,60 L62,72" fill="none" stroke="rgba(248,113,113,0.85)" stroke-width="0.9" opacity="0" stroke-linecap="round"/>
+</g>
+</svg>

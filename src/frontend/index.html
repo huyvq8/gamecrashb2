@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <title>Unbox — Loot Run</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="stage" id="gameRoot" data-screen="pre-run">
+      <header class="app-header">
+        <div class="app-header__brand">
+          <span class="logo-mark" aria-hidden="true">◆</span>
+          <span class="logo-title">Unbox</span>
+        </div>
+        <div class="app-header__economy">
+          <div class="balance-pill" id="balancePill">
+            <div class="balance-pill__main">
+              <span class="balance-pill__label">Balance</span>
+              <span class="balance-pill__value" id="balanceValue">500</span>
+              <span class="balance-pill__suffix">credits</span>
+            </div>
+          </div>
+          <button type="button" id="depositBtn" class="btn-deposit">+250</button>
+        </div>
+        <div class="app-header__tools">
+          <button type="button" id="muteBtn" class="header-tool-btn header-tool-btn--sound" aria-pressed="false" aria-label="Sound">🔊</button>
+        </div>
+      </header>
+
+      <div class="game-flow">
+        <section class="focus-stack" aria-live="polite">
+          <p class="bait-strip" id="baitStrip" hidden></p>
+          <div class="hero-panel" id="heroPanel">
+            <p class="hero-panel__mult" id="heroMult">1.00×</p>
+            <p class="hero-panel__payout" id="heroPayout"></p>
+          </div>
+        </section>
+
+        <div id="doors" class="loot-row" aria-label="Choose a box"></div>
+
+        <p class="next-tempt-line" id="nextTemptLine" hidden aria-live="polite"></p>
+      </div>
+
+      <div class="cta-dock" id="ctaDock">
+        <button type="button" id="bottomAddCreditsBtn" class="cta-dock__add-credits" hidden>
+          +<span id="bottomAddCreditsAmt">250</span>
+        </button>
+        <div class="cta-dock__bet-cluster" id="betCluster">
+          <p class="cta-dock__bet-line" id="betTotalLine">BET 0</p>
+          <div class="bet-chips-row" id="betChips" role="group" aria-label="Bet"></div>
+        </div>
+        <div class="cta-row cta-row--dock">
+          <button type="button" id="cashoutBtn" class="btn btn-cashout" disabled>TAKE</button>
+          <button type="button" id="startBtn" class="btn btn-play">START</button>
+        </div>
+      </div>
+
+      <p id="errorLine" class="error" role="alert"></p>
+      <div id="fxLayer" class="fx-layer" aria-hidden="true"></div>
+    </main>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
